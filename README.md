@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Newmoon</title>
+    <title>Jalyuzi & Karnizlar — Asosiy Katalog</title>
     <style>
         :root {
             --primary: #1e272e;
@@ -11,6 +11,7 @@
             --danger: #ff4d4d;
             --warning: #ffb142;
             --success: #2ed573;
+            --telegram: #0088cc;
         }
 
         * {
@@ -42,9 +43,25 @@
         }
 
         header h1 {
-            font-size: 2.2rem;
+            font-size: 2rem;
             letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
         }
+
+        .btn-header-edit {
+            display: none;
+            background: var(--warning);
+            border: none;
+            padding: 4px 8px;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #000;
+        }
+
+        .admin-mode .btn-header-edit { display: inline-block; }
 
         .admin-toggle-btn {
             position: absolute;
@@ -94,8 +111,9 @@
         }
         .btn-bg { background: #34e7e4; color: #000; }
         .btn-add { background: var(--success); }
+        .btn-tg { background: var(--telegram); }
 
-        /* KATEGORIYALAR GRIDI (Bosh sahifada) */
+        /* KATEGORIYALAR GRIDI */
         .categories-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -163,7 +181,7 @@
 
         .admin-mode .btn-cat-edit { display: block; }
 
-        /* MAHSULOTLAR RO'YXATI VIEW (Kategoriya ichida) */
+        /* MAHSULOTLAR RO'YXATI VIEW */
         .products-view {
             display: none;
         }
@@ -240,21 +258,41 @@
             color: var(--primary);
         }
 
-        .color-tags {
+        .color-select-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .color-select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .btn-order-tg {
+            width: 100%;
+            padding: 10px;
+            background: var(--telegram);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
             display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
             margin-top: auto;
         }
 
-        .color-tag {
-            background: #e1b12c;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
+        .btn-order-tg:hover { background: #0077b5; }
 
         .prod-actions {
             display: none;
@@ -327,7 +365,10 @@
 <body>
 
     <header>
-        <h1>Jalyuzi va Karnizlar katalogi</h1>
+        <h1>
+            <span id="siteTitleText">Jalyuzi va Karnizlar katalogi</span>
+            <button class="btn-header-edit" onclick="editSiteTitle()">✏️</button>
+        </h1>
         <button class="admin-toggle-btn" id="adminToggleBtn">⚙️ Admin Panel</button>
     </header>
 
@@ -335,28 +376,29 @@
 
         <!-- Admin Paneli Boshqaruvi -->
         <div class="admin-bar">
-            <span><strong>Admin Rejimi:</strong> Bo'limlar rasmini, sayt fonini yoki modellarni tahrirlashingiz mumkin.</span>
+            <span><strong>Admin Rejimi:</strong> Ma'lumotlarni tahrirlashingiz mumkin.</span>
             <div>
-                <button class="btn-action btn-bg" onclick="triggerBgUpload()">🖼️ Sayt Fonini O'zgartirish</button>
-                <button class="btn-action btn-add" onclick="openProductModalForAdd()">➕ Yangi Model Qo'shish</button>
+                <button class="btn-action btn-tg" onclick="openTgOperatorModal()">✈️ Operator Nikneymi</button>
+                <button class="btn-action btn-bg" onclick="triggerBgUpload()">🖼️ Sayt Foni</button>
+                <button class="btn-action btn-add" onclick="openProductModalForAdd()">➕ Yangi Model</button>
                 <input type="file" id="bgFileInput" accept="image/*" style="display: none;" onchange="changeSiteBackground(this)">
             </div>
         </div>
 
-        <!-- 1-BOSQICH: KATEGORIYALAR VITRINASI (Bosh sahifa) -->
+        <!-- 1-BOSQICH: KATEGORIYALAR VITRINASI -->
         <div id="categoriesView">
             <h2 style="margin-bottom: 15px; text-shadow: 0 1px 3px rgba(255,255,255,0.8);">Kategoriyalar</h2>
             <div class="categories-grid" id="categoriesGrid"></div>
         </div>
 
-        <!-- 2-BOSQICH: MAHSULOTLAR VA MODELLAR (Kategoriya ichi) -->
+        <!-- 2-BOSQICH: MAHSULOTLAR VA MODELLAR -->
         <div class="products-view" id="productsView">
             <div class="view-header">
                 <button class="btn-back" onclick="showCategoriesView()">⬅️ Bosh Bo'limlarga Qaytish</button>
                 <h2 id="currentCategoryTitle">Bo'lim Nomi</h2>
             </div>
 
-            <input type="text" id="searchInput" class="search-input" placeholder="Ushbu bo'limdan model nomi yoki rang kodi bo'yicha qidiring (masalan: SNJ 5840)...">
+            <input type="text" id="searchInput" class="search-input" placeholder="Model nomi yoki rang kodi bo'yicha qidiring...">
 
             <div class="products-grid" id="productsGrid"></div>
         </div>
@@ -412,10 +454,30 @@
         </div>
     </div>
 
+    <!-- TELEGRAM OPERATOR NIKNEYMINI TAHRIRLASH MODALI -->
+    <div class="modal" id="tgModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Telegram Operator Sozlamasi</h3>
+                <button onclick="closeModal('tgModal')" style="border:none; background:none; font-size: 1.5rem; cursor:pointer;">✕</button>
+            </div>
+            <form id="tgForm">
+                <div class="form-group">
+                    <label>Operator Telegram Username ( @ siz yozing ):</label>
+                    <input type="text" id="tgUsernameInput" placeholder="Masalan: admin_jalyuzi" required>
+                </div>
+                <button type="submit" class="submit-btn">Saqlash</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         const ADMIN_PASSWORD = "newmoon999";
 
-        // Boshlang'ich Kategoriyalar Ro'yxati va ularning rasmlari
+        // Boshlang'ich Sozlamalar
+        let siteTitle = localStorage.getItem('jalyuzi_site_title') || "Jalyuzi va Karnizlar katalogi";
+        let tgOperator = localStorage.getItem('jalyuzi_tg_operator') || "telegram_username";
+
         const defaultCategories = [
             { name: "Turk SNJ", image: "https://via.placeholder.com/500x350/2c3e50/ffffff?text=Turk+SNJ" },
             { name: "Rollo", image: "https://via.placeholder.com/500x350/e67e22/ffffff?text=Rollo" },
@@ -426,12 +488,10 @@
             { name: "Karnizlar", image: "https://via.placeholder.com/500x350/27ae60/ffffff?text=Karnizlar" }
         ];
 
-        // Boshlang'ich Mahsulotlar Modellari
         const defaultProducts = [
             { id: 1, category: "Turk SNJ", model: "SNJ 5840", colors: ["SNJ 5840-101", "SNJ 5840-102"], image: "https://via.placeholder.com/400x300?text=SNJ+5840" },
             { id: 2, category: "Turk SNJ", model: "SNJ 5835", colors: ["SNJ 5835-201", "SNJ 5835-202"], image: "https://via.placeholder.com/400x300?text=SNJ+5835" },
-            { id: 3, category: "Turk SNJ", model: "SNJ 5372", colors: ["SNJ 5372-01", "SNJ 5372-05"], image: "https://via.placeholder.com/400x300?text=SNJ+5372" },
-            { id: 4, category: "Rollo", model: "Rollo Standard", colors: ["R-101 Oq", "R-102 Krem"], image: "https://via.placeholder.com/400x300?text=Rollo+Standard" }
+            { id: 3, category: "Turk SNJ", model: "SNJ 5372", colors: ["SNJ 5372-01", "SNJ 5372-05"], image: "https://via.placeholder.com/400x300?text=SNJ+5372" }
         ];
 
         let categories = JSON.parse(localStorage.getItem('jalyuzi_categories')) || defaultCategories;
@@ -441,7 +501,8 @@
         let activeCategory = null;
         let isAdminMode = false;
 
-        // Sahifa yuklanganda fondan foydalanish
+        // Dastlabki yuklashlar
+        document.getElementById('siteTitleText').innerText = siteTitle;
         if(siteBg) { document.body.style.backgroundImage = `url('${siteBg}')`; }
 
         const categoriesGrid = document.getElementById('categoriesGrid');
@@ -469,7 +530,34 @@
             if(activeCategory) renderProducts();
         });
 
-        // KATEGORIYALARNI CHIQRISH (1-Bosqich)
+        // SAYT SARLAVHASINI TAHRIRLASH
+        function editSiteTitle() {
+            const newTitle = prompt("Yangi sayt sarlavhasini kiriting:", siteTitle);
+            if(newTitle && newTitle.trim() !== '') {
+                siteTitle = newTitle.trim();
+                document.getElementById('siteTitleText').innerText = siteTitle;
+                localStorage.setItem('jalyuzi_site_title', siteTitle);
+            }
+        }
+
+        // TELEGRAM OPERATORNI TAHRIRLASH
+        function openTgOperatorModal() {
+            document.getElementById('tgUsernameInput').value = tgOperator;
+            document.getElementById('tgModal').classList.add('active');
+        }
+
+        document.getElementById('tgForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const val = document.getElementById('tgUsernameInput').value.trim().replace('@', '');
+            if(val) {
+                tgOperator = val;
+                localStorage.setItem('jalyuzi_tg_operator', tgOperator);
+                alert("Operator username saqlandi: @" + tgOperator);
+                closeModal('tgModal');
+            }
+        });
+
+        // KATEGORIYALARNI CHIQRISH
         function renderCategories() {
             categoriesGrid.innerHTML = '';
             categories.forEach(cat => {
@@ -493,7 +581,6 @@
             });
         }
 
-        // KATEGORIYA ICHIGA KIRISH (2-Bosqich)
         function openCategoryView(catName) {
             activeCategory = catName;
             document.getElementById('currentCategoryTitle').innerText = catName + " bo'limi";
@@ -528,7 +615,8 @@
             filtered.forEach(p => {
                 const card = document.createElement('div');
                 card.className = 'product-card';
-                const colorsHTML = p.colors.map(c => `<span class="color-tag">${c}</span>`).join('');
+
+                const optionsHTML = p.colors.map(c => `<option value="${c}">${c}</option>`).join('');
 
                 card.innerHTML = `
                     <div class="prod-actions">
@@ -538,17 +626,36 @@
                     <img src="${p.image}" class="product-img" alt="${p.model}">
                     <div class="product-body">
                         <div class="product-title">${p.model}</div>
-                        <div style="font-size:0.85rem; color:#666; margin-bottom: 6px;">Ranglar / Variantlar:</div>
-                        <div class="color-tags">${colorsHTML}</div>
+                        <div class="color-select-label">Rang / Kodni tanlang:</div>
+                        <select class="color-select" id="colorSelect_${p.id}">
+                            ${optionsHTML}
+                        </select>
+                        <button class="btn-order-tg" onclick="sendToTelegram(${p.id})">
+                            ✈️ Telegram orqali so'rash
+                        </button>
                     </div>
                 `;
                 productsGrid.appendChild(card);
             });
         }
 
+        // TELEGRAMGA YUBORISH FUNKSIYASI
+        function sendToTelegram(productId) {
+            const p = products.find(item => item.id === productId);
+            if(!p) return;
+
+            const selectedColor = document.getElementById(`colorSelect_${productId}`).value;
+            const message = `Assalomu alaykum! Men katalogingizdan mahsulot tanladim:\n\n📌 *Kategoriya:* ${p.category}\n🏷️ *Model:* ${p.model}\n🎨 *Tanlangan rang/kod:* ${selectedColor}\n\nIltimos, ushbu model bo'yicha batafsil ma'lumot berishingizni so'rayman.`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const tgUrl = `https://t.me/${tgOperator}?text=${encodedMessage}`;
+
+            window.open(tgUrl, '_blank');
+        }
+
         searchInput.addEventListener('input', renderProducts);
 
-        // KATEGORIYA RASMINI O'ZGARTIRISH
+        // KATEGORIYA RASMI TAHRIRI
         function openCatModal(catName) {
             document.getElementById('editCatName').value = catName;
             document.getElementById('categoryModal').classList.add('active');
@@ -574,7 +681,7 @@
             }
         });
 
-        // SAYT FONINI O'ZGARTIRISH
+        // SAYT FONI
         function triggerBgUpload() { document.getElementById('bgFileInput').click(); }
 
         function changeSiteBackground(input) {
@@ -589,7 +696,7 @@
             }
         }
 
-        // MAHSULOT QO'SHISH / TAHRIRLASH MODALI
+        // MAHSULOT MODALI
         function populateCatSelect() {
             const select = document.getElementById('prodCategory');
             select.innerHTML = categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
@@ -626,7 +733,6 @@
             const file = document.getElementById('prodImage').files[0];
 
             if(id) {
-                // Tahrirlash
                 const idx = products.findIndex(p => p.id == id);
                 if(idx !== -1) {
                     products[idx].category = category;
@@ -642,7 +748,6 @@
                     } else { saveProducts(); }
                 }
             } else {
-                // Yangi qo'shish
                 if(file) {
                     const reader = new FileReader();
                     reader.onload = function(evt) {
@@ -677,7 +782,7 @@
             document.getElementById(modalId).classList.remove('active');
         }
 
-        // Ilk bor yuklanish
+        // Ilk yuklanish
         renderCategories();
     </script>
 </body>
